@@ -2,9 +2,9 @@
   "Сочи": {
     "calm": false,
     "rocket-danger": false,
-    "drone-danger": true,
+    "drone-danger": false,
     "rocket-attack": false,
-    "drone-attack": false
+    "drone-attack": true
   },
   "Туапсе": {
     "calm": false,
@@ -14,9 +14,9 @@
     "drone-attack": true
   },
   "Краснодарский край": {
-    "calm": true,
+    "calm": false,
     "rocket-danger": false,
-    "drone-danger": false,
+    "drone-danger": true,
     "rocket-attack": false,
     "drone-attack": false
   }
