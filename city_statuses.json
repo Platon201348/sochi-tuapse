@@ -14,9 +14,9 @@
     "drone-attack": true
   },
   "Краснодарский край": {
-    "calm": false,
+    "calm": true,
     "rocket-danger": false,
-    "drone-danger": true,
+    "drone-danger": false,
     "rocket-attack": false,
     "drone-attack": false
   }
