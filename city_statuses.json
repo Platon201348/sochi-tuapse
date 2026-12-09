@@ -1,0 +1,24 @@
+{
+  "ticker": "9 декабря до 13:00 в морском порту Сочи пройдут учебные стрельбы, с 17:00 до 17:15 и с 22:45 до 23:00 учебное гранатометание, а с 20:00 до 23:00 учебные стрельбы будут проводиться в морских портах Сочи и Сириуса. Снегопад начавшийся в Сочи по прогнозу продлится до восьми вечера. Сочи - сильнейший гром и гроза над Сочи, без паники",
+  "Сочи": {
+    "calm": true,
+    "rocket-danger": false,
+    "drone-danger": false,
+    "rocket-attack": false,
+    "drone-attack": false
+  },
+  "Туапсе": {
+    "calm": true,
+    "rocket-danger": false,
+    "drone-danger": false,
+    "rocket-attack": false,
+    "drone-attack": false
+  },
+  "Краснодарский край": {
+    "calm": true,
+    "rocket-danger": false,
+    "drone-danger": false,
+    "rocket-attack": false,
+    "drone-attack": false
+  }
+}
