@@ -1,0 +1,27 @@
+{
+  "ticker": "10 декабря c 00:05 до 23:55 в морском порту Сочи пройдут учебные стрельбы и гранатометание!",
+  "Сочи": {
+    "calm": true,
+    "aviation-danger": false,
+    "rocket-danger": false,
+    "drone-danger": false,
+    "rocket-attack": false,
+    "drone-attack": false
+  },
+  "Туапсе": {
+    "calm": true,
+    "aviation-danger": false,
+    "rocket-danger": false,
+    "drone-danger": false,
+    "rocket-attack": false,
+    "drone-attack": false
+  },
+  "Краснодарский край": {
+    "calm": true,
+    "aviation-danger": false,
+    "rocket-danger": false,
+    "drone-danger": false,
+    "rocket-attack": false,
+    "drone-attack": false
+  }
+}
