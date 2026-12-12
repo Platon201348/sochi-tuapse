@@ -1,20 +1,20 @@
 {
-  "ticker": "С 11 по 17 декабря в аэропорту Сочи будут проверять системы противопожарной защиты, пассажиров просят сохранять спокойствие при включении сигналов оповещения. 11 декабря до 13:00 и с 20:00 до 23:00 в морском порту Сочи пройдут учебные стрельбы, с 13:15 до 13:25, с 17:05 до 17:15 и с 22:35 до 22:45 — учебное гранатометание; в Имеретинском порту Сириуса учебные стрельбы пройдут до 13:00.",
+  "ticker": "С 11 по 17 декабря в аэропорту Сочи будут проверять системы противопожарной защиты, пассажиров просят сохранять спокойствие при включении сигналов оповещения",
   "Сочи": {
-    "calm": false,
-    "aviation-danger": false,
-    "rocket-danger": false,
-    "drone-danger": true,
-    "rocket-attack": false,
-    "drone-attack": false
-  },
-  "Туапсе": {
-    "calm": false,
+    "calm": true,
     "aviation-danger": false,
     "rocket-danger": false,
     "drone-danger": false,
     "rocket-attack": false,
-    "drone-attack": true
+    "drone-attack": false
+  },
+  "Туапсе": {
+    "calm": true,
+    "aviation-danger": false,
+    "rocket-danger": false,
+    "drone-danger": false,
+    "rocket-attack": false,
+    "drone-attack": false
   },
   "Краснодарский край": {
     "calm": true,
