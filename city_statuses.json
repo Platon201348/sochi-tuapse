@@ -1,20 +1,20 @@
 {
   "ticker": "Сочи - учебные стрельбы с 00:05 до 23:55. С 11 по 17 декабря в аэропорту Сочи будут проверять системы противопожарной защиты, пассажиров просят сохранять спокойствие при включении сигналов оповещения",
   "Сочи": {
-    "calm": true,
+    "calm": false,
     "aviation-danger": false,
     "rocket-danger": false,
-    "drone-danger": false,
+    "drone-danger": true,
     "rocket-attack": false,
     "drone-attack": false
   },
   "Туапсе": {
-    "calm": true,
+    "calm": false,
     "aviation-danger": false,
     "rocket-danger": false,
     "drone-danger": false,
     "rocket-attack": false,
-    "drone-attack": false
+    "drone-attack": true
   },
   "Краснодарский край": {
     "calm": true,
