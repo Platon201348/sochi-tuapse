@@ -1,13 +1,17 @@
 import json
 import os
+import urllib3
 import requests
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 MAX_TOKEN = os.environ["MAX_TOKEN"]
 API = "https://platform-api2.max.ru"
 HEADERS = {"Authorization": MAX_TOKEN}
+VERIFY = False
 
 # ЗАПОЛНИ ПОД СЕБЯ:
-SOURCE_CHAT_ID = -76288947045824   # id канала-источника с оповещениями
+SOURCE_CHAT_ID = 123456789   # id канала-источника с оповещениями
 
 STATE_FILE = "city_statuses.json"
 SEQ_FILE = "max_last_seq.txt"
@@ -49,6 +53,7 @@ def get_messages():
         f"{API}/messages",
         params={"chat_id": SOURCE_CHAT_ID, "count": 20},
         headers=HEADERS,
+        verify=VERIFY,
         timeout=20,
     )
     r.raise_for_status()
