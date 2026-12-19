@@ -7,7 +7,7 @@ API = "https://platform-api2.max.ru"
 HEADERS = {"Authorization": MAX_TOKEN}
 
 # ЗАПОЛНИ ПОД СЕБЯ:
-SOURCE_CHAT_ID = 123456789   # id канала-источника с оповещениями
+SOURCE_CHAT_ID = -76288947045824   # id канала-источника с оповещениями
 
 STATE_FILE = "city_statuses.json"
 SEQ_FILE = "max_last_seq.txt"
