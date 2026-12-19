@@ -1,7 +1,7 @@
 {
   "ticker": "Минобороны России объявило о введении режима прекращения огня с 24 по 26 декабря, с 31 декабря по 2 января и с 6 по 8 января. В Сочи пройдут учебные стрельбы и гранатометания с 00:05 до 23:00 в акватории Морского порта",
   "Сочи": {
-    "calm": true,
+    "calm": true
     "rocket-danger": false,
     "drone-danger": false,
     "aviation-danger": false,
@@ -18,7 +18,7 @@
     "mrsh-attack": false
   },
   "Туапсе": {
-    "calm": false,
+    "calm": true,
     "rocket-danger": false,
     "drone-danger": false,
     "aviation-danger": false,
@@ -27,7 +27,7 @@
     "mvsh-danger": false,
     "mrsh-danger": false,
     "rocket-attack": false,
-    "drone-attack": true,
+    "drone-attack": false,
     "aviation-attack": false,
     "sea-attack": false,
     "underwater-attack": false,
