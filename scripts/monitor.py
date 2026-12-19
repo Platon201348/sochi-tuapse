@@ -72,15 +72,6 @@ def save_last_seq(seq: int):
         f.write(str(seq))
 
 
-def update_ticker(text: str):
-    """Пишет текст последнего поста в бегущую строку."""
-    with open(STATE_FILE, "r", encoding="utf-8") as f:
-        state = json.load(f)
-    state["ticker"] = text
-    with open(STATE_FILE, "w", encoding="utf-8") as f:
-        json.dump(state, f, ensure_ascii=False, indent=2)
-
-
 def split_segments(text_norm: str) -> list:
     parts = re.split(r"[.!?\n]+", text_norm)
     return [p.strip() for p in parts if p.strip()]
@@ -168,7 +159,6 @@ def main():
         text = (m.get("body") or {}).get("text") or ""
         if text:
             all_changes.extend(update_state(normalize(text)))
-            update_ticker(text)
         save_last_seq(m["body"]["seq"])
 
     if not all_changes:
