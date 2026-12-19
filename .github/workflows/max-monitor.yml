@@ -1,0 +1,39 @@
+name: MAX alert monitor
+
+on:
+  schedule:
+    - cron: "3-59/5 * * * *"   # каждые 5 минут со смещением — чтобы не совпадать со старым монитором
+  workflow_dispatch:            # ручной запуск для теста
+
+concurrency:
+  group: max-monitor
+  cancel-in-progress: false
+
+permissions:
+  contents: write               # право коммитить max_state.json обратно
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deps
+        run: pip install requests beautifulsoup4
+
+      - name: Run monitor
+        env:
+          MAX_TOKEN: ${{ secrets.MAX_TOKEN }}
+        run: python scripts/max_monitor.py
+
+      - name: Commit state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts/max_state.json
+          git diff --cached --quiet || git commit -m "max state: last_id update"
+          git push
