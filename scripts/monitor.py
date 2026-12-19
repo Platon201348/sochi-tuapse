@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import urllib3
 import requests
 
@@ -10,7 +11,6 @@ API = "https://platform-api2.max.ru"
 HEADERS = {"Authorization": MAX_TOKEN}
 VERIFY = False
 
-# ЗАПОЛНИ ПОД СЕБЯ:
 SOURCE_CHAT_ID = -76288947045824   # id канала-источника с оповещениями
 
 STATE_FILE = "city_statuses.json"
@@ -24,24 +24,23 @@ CITIES = {
     "краснодар":          "Краснодарский край",
 }
 
-# Порядок важен: "опасности" проверяем раньше "атак",
-# иначе "беспилотная опасность ... атака БПЛА" сработает как атака.
-FLAGS = [
-    ("rocket-danger",     ["ракетная опасность"]),
-    ("drone-danger",      ["беспилотная опасность"]),
-    ("aviation-danger",   ["авиационная опасность"]),
-    ("sea-danger",        ["морская опасность"]),
-    ("underwater-danger", ["подводная опасность"]),
-    ("mvsh-danger",       ["опасность мвш"]),
-    ("mrsh-danger",       ["опасность мрш"]),
-    ("rocket-attack",     ["атака ракет", "ракетная атака"]),
-    ("drone-attack",      ["атака бпла"]),
-    ("aviation-attack",   ["авиационная атака"]),
-    ("sea-attack",        ["морская атака"]),
-    ("underwater-attack", ["подводная атака"]),
-    ("mvsh-attack",       ["атака мвш"]),
-    ("mrsh-attack",       ["атака мрш"]),
+# тип -> (слова опасности, слова атаки).
+# В одном фрагменте опасность всегда приоритетнее атаки,
+# поэтому пояснение "Ракетная опасность — ... ракетная атака"
+# не включает rocket-attack.
+TYPES = [
+    ("rocket",     ["ракетная опасность"],      ["атака ракет", "ракетная атака"]),
+    ("drone",      ["беспилотная опасность"],   ["атака бпла"]),
+    ("aviation",   ["авиационная опасность"],   ["авиационная атака", "пилотируемой авиации"]),
+    ("sea",        ["морская опасность"],       ["морская атака", "безэкипажных катеров"]),
+    ("underwater", ["подводная опасность"],     ["подводная атака", "подводных аппаратов"]),
+    ("mvsh",       ["опасность мвш"],           ["атака мвш", "воздушных шаров"]),
+    ("mrsh",       ["опасность мрш"],           ["атака мрш", "разведывательных шаров"]),
 ]
+
+# порядок флагов для инициализации нового города — как в city_statuses.json
+FLAGS = ([f"{t}-danger" for t, _, _ in TYPES] +
+         [f"{t}-attack" for t, _, _ in TYPES])
 
 
 def normalize(text: str) -> str:
@@ -73,50 +72,75 @@ def save_last_seq(seq: int):
         f.write(str(seq))
 
 
+def update_ticker(text: str):
+    """Пишет текст последнего поста в бегущую строку."""
+    with open(STATE_FILE, "r", encoding="utf-8") as f:
+        state = json.load(f)
+    state["ticker"] = text
+    with open(STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=2)
+
+
+def split_segments(text_norm: str) -> list:
+    parts = re.split(r"[.!?\n]+", text_norm)
+    return [p.strip() for p in parts if p.strip()]
+
+
 def update_state(text_norm: str) -> list:
-    cities = [name for word, name in CITIES.items() if word in text_norm]
-    if not cities:
-        return []
-
-    is_otboy = "отбой" in text_norm
-
-    new_flag = None
-    if not is_otboy:
-        for key, words in FLAGS:
-            if any(w in text_norm for w in words):
-                new_flag = key
-                break  # опасности раньше атак
-
     with open(STATE_FILE, "r", encoding="utf-8") as f:
         state = json.load(f)
 
     changes = []
-    for city in cities:
-        if city not in state or not isinstance(state[city], dict):
-            # новый город: сразу все флаги, как в существующей структуре
-            state[city] = {key: False for key, _ in FLAGS}
-            state[city]["calm"] = True
+    current_cities = []
 
-        if is_otboy:
-            for key, _ in FLAGS:
-                if state[city].get(key):
-                    state[city][key] = False
-                    changes.append(f"{city} — {key} ✅")
-            if not state[city]["calm"]:
+    for seg in split_segments(text_norm):
+        # города, упомянутые во фрагменте
+        for word, name in CITIES.items():
+            if word in seg and name not in current_cities:
+                current_cities.append(name)
+
+        if not current_cities:
+            continue
+
+        is_otboy = "отбой" in seg
+
+        # флаги фрагмента: опасность приоритетнее атаки внутри каждого типа
+        seg_flags = []
+        if not is_otboy:
+            for base, danger_words, attack_words in TYPES:
+                if any(w in seg for w in danger_words):
+                    seg_flags.append(f"{base}-danger")
+                elif any(w in seg for w in attack_words):
+                    seg_flags.append(f"{base}-attack")
+
+        if not is_otboy and not seg_flags:
+            continue
+
+        for city in current_cities:
+            if city not in state or not isinstance(state[city], dict):
+                state[city] = {flag: False for flag in FLAGS}
                 state[city]["calm"] = True
-                changes.append(f"{city} — calm ✅")
-        elif new_flag is not None:
-            for key, _ in FLAGS:
-                if key == new_flag:
-                    if not state[city].get(key):
-                        state[city][key] = True
-                        changes.append(f"{city} — {key} ⚠️")
-                elif state[city].get(key):
-                    state[city][key] = False
-                    changes.append(f"{city} — {key} ✅")
-            if state[city]["calm"]:
-                state[city]["calm"] = False
-                changes.append(f"{city} — calm ⚠️")
+
+            if is_otboy:
+                for flag in FLAGS:
+                    if state[city].get(flag):
+                        state[city][flag] = False
+                        changes.append(f"{city} — {flag} ✅")
+                if not state[city]["calm"]:
+                    state[city]["calm"] = True
+                    changes.append(f"{city} — calm ✅")
+            else:
+                for flag in FLAGS:
+                    if flag in seg_flags:
+                        if not state[city].get(flag):
+                            state[city][flag] = True
+                            changes.append(f"{city} — {flag} ⚠️")
+                    elif state[city].get(flag):
+                        state[city][flag] = False
+                        changes.append(f"{city} — {flag} ✅")
+                if state[city]["calm"]:
+                    state[city]["calm"] = False
+                    changes.append(f"{city} — calm ⚠️")
 
     with open(STATE_FILE, "w", encoding="utf-8") as f:
         json.dump(state, f, ensure_ascii=False, indent=2)
@@ -133,18 +157,18 @@ def main():
         return
 
     if last_seq == 0:
-        # первый запуск: запоминаем позицию, старые посты не обрабатываем
         save_last_seq(max(m["body"]["seq"] for m in fresh))
         print("Первый запуск — позиция запомнена")
         return
 
-    fresh.sort(key=lambda m: m["body"]["seq"])  # старые первыми
+    fresh.sort(key=lambda m: m["body"]["seq"])
 
     all_changes = []
     for m in fresh:
         text = (m.get("body") or {}).get("text") or ""
         if text:
             all_changes.extend(update_state(normalize(text)))
+            update_ticker(text)
         save_last_seq(m["body"]["seq"])
 
     if not all_changes:
