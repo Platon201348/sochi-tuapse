@@ -2,14 +2,15 @@ import json
 import os
 import requests
 
-BOT_TOKEN = os.environ["TG_BOT_TOKEN"]
-API = f"https://api.telegram.org/bot{BOT_TOKEN}"
+MAX_TOKEN = os.environ["MAX_TOKEN"]
+API = "https://platform-api2.max.ru"
+HEADERS = {"Authorization": MAX_TOKEN}
 
 # ЗАПОЛНИ ПОД СЕБЯ:
-SOURCE_CHANNEL = "@channel_sochi_tuapse"
-MY_CHANNEL = -1006047666382
+SOURCE_CHAT_ID = 123456789   # id канала-источника с оповещениями
 
 STATE_FILE = "city_statuses.json"
+SEQ_FILE = "max_last_seq.txt"
 
 # слово в посте -> имя блока в city_statuses.json
 CITIES = {
@@ -43,15 +44,28 @@ def normalize(text: str) -> str:
     return text.lower().replace("ё", "е")
 
 
-def get_updates():
-    r = requests.get(f"{API}/getUpdates", params={"timeout": 10}, timeout=20)
+def get_messages():
+    r = requests.get(
+        f"{API}/messages",
+        params={"chat_id": SOURCE_CHAT_ID, "count": 20},
+        headers=HEADERS,
+        timeout=20,
+    )
     r.raise_for_status()
-    return r.json().get("result", [])
+    return r.json().get("messages", [])
 
 
-def extract_texts(update):
-    msg = update.get("channel_post") or update.get("message") or {}
-    return msg.get("text") or ""
+def get_last_seq():
+    try:
+        with open(SEQ_FILE) as f:
+            return int(f.read().strip())
+    except (FileNotFoundError, ValueError):
+        return 0
+
+
+def save_last_seq(seq: int):
+    with open(SEQ_FILE, "w") as f:
+        f.write(str(seq))
 
 
 def update_state(text_norm: str) -> list:
@@ -73,7 +87,8 @@ def update_state(text_norm: str) -> list:
 
     changes = []
     for city in cities:
-        if city not in state:
+        if city not in state or not isinstance(state[city], dict):
+            # новый город: сразу все флаги, как в существующей структуре
             state[city] = {key: False for key, _ in FLAGS}
             state[city]["calm"] = True
 
@@ -103,28 +118,34 @@ def update_state(text_norm: str) -> list:
     return changes
 
 
-def notify(changes: list):
-    for change in changes:
-        text = "⚠️ " + change if "⚠️" in change else "✅ " + change
-        requests.post(
-            f"{API}/sendMessage",
-            json={"chat_id": MY_CHANNEL, "text": text},
-            timeout=20,
-        )
-
-
 def main():
+    last_seq = get_last_seq()
+    messages = get_messages()
+
+    fresh = [m for m in messages if (m.get("body") or {}).get("seq", 0) > last_seq]
+    if not fresh:
+        print("Новых сообщений нет")
+        return
+
+    if last_seq == 0:
+        # первый запуск: запоминаем позицию, старые посты не обрабатываем
+        save_last_seq(max(m["body"]["seq"] for m in fresh))
+        print("Первый запуск — позиция запомнена")
+        return
+
+    fresh.sort(key=lambda m: m["body"]["seq"])  # старые первыми
+
     all_changes = []
-    for update in get_updates():
-        text = extract_texts(update)
-        if not text:
-            continue
-        all_changes.extend(update_state(normalize(text)))
+    for m in fresh:
+        text = (m.get("body") or {}).get("text") or ""
+        if text:
+            all_changes.extend(update_state(normalize(text)))
+        save_last_seq(m["body"]["seq"])
+
     if not all_changes:
         print("Изменений нет")
         return
     print("Изменения:", all_changes)
-    notify(all_changes)
 
 
 if __name__ == "__main__":
