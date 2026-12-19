@@ -21,12 +21,14 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install requests
+        run: pip install --upgrade certifi requests
 
       - name: Run monitor
         env:
           MAX_TOKEN: ${{ secrets.MAX_TOKEN }}
-        run: python scripts/monitor.py
+        run: |
+          export SSL_CERT_FILE=$(python -m certifi)
+          python scripts/monitor.py
 
       - name: Commit state
         run: |
