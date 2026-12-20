@@ -6,15 +6,15 @@ import requests
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-MAX_TOKEN = os.environ["MAX_TOKEN"]
+MAX_1 = os.environ["MAX_1"]
 API = "https://platform-api2.max.ru"
-HEADERS = {"Authorization": MAX_TOKEN}
+HEADERS = {"Authorization": MAX_1}
 VERIFY = False
 
 SOURCE_CHAT_ID = -76288947045824   # id канала-источника с оповещениями
 
 STATE_FILE = "city_statuses.json"
-SEQ_FILE = "max_last_seq.txt"
+SEQ_FILE = "scripts/max_last_seq.txt"
 
 # слово в посте -> имя блока в city_statuses.json
 CITIES = {
