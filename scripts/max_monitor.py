@@ -9,7 +9,7 @@ from bs4 import BeautifulSoup
 CHANNEL = "sochi_txt"
 SOURCE_URL = f"https://t.me/s/{CHANNEL}"
 
-MAX_TOKEN = os.environ["MAX_TOKEN"]            # секрет из GitHub Actions
+MAX_TOKEN = os.environ["MAX_2"]                # секрет MAX_2 из GitHub Actions
 MAX_API = "https://platform-api2.max.ru"
 DEST_CHAT_ID = -76288947045824                 # chat_id вашего канала в MAX
 
@@ -48,7 +48,7 @@ EXACT_MAP = {
     "Сочи — опасность МВШ, сообщает РСЧС":
         "Сочи. Опасность МВШ — на территории соседнего муниципалитета перемещение малоразмерных воздушных шаров.",
     "Сочи — опасность МРШ, сообщает РСЧС":
-        "Сочи. Опасность МВШ — на территории соседнего муниципалитета перемещение малоразмерных воздушных шаров.",
+        "Сочи. Опасность МРШ — на территории соседнего муниципалитета перемещение малоразмерных разведывательных шаров.",
 
     # --- Сочи: отбой ---
     "Сочи — отбой беспилотной опасности, сообщает РСЧС":
@@ -80,23 +80,43 @@ EXACT_MAP = {
 }
 
 
-def fetch_messages(before=None):
-    """Забирает посты с веб-превью канала."""
-    params = {"before": before} if before else {}
-    r = requests.get(SOURCE_URL, params=params, headers=HEADERS, timeout=15)
-    r.raise_for_status()
-    soup = BeautifulSoup(r.text, "html.parser")
+def fetch_messages(need_since=None):
+    """Забирает посты с веб-превью канала.
 
-    messages = []
-    for block in soup.select("div.tgme_widget_message"):
-        post = block.get("data-post")
-        if not post:
-            continue
-        msg_id = int(post.split("/")[-1])
-        node = block.select_one(".tgme_widget_message_text")
-        text = node.get_text(" ", strip=True) if node else ""
-        messages.append({"id": msg_id, "text": text})
-    return messages
+    Если задан need_since — листает вглубь через ?before=..., пока не
+    соберёт все посты новее этого id. Иначе отдаёт только первую страницу.
+    """
+    messages = {}
+    before = None
+    while True:
+        params = {"before": before} if before else {}
+        r = requests.get(SOURCE_URL, params=params, headers=HEADERS, timeout=15)
+        r.raise_for_status()
+        soup = BeautifulSoup(r.text, "html.parser")
+
+        batch = []
+        for block in soup.select("div.tgme_widget_message"):
+            post = block.get("data-post")
+            if not post:
+                continue
+            msg_id = int(post.split("/")[-1])
+            node = block.select_one(".tgme_widget_message_text")
+            text = node.get_text(" ", strip=True) if node else ""
+            batch.append({"id": msg_id, "text": text})
+
+        if not batch:
+            break
+        for m in batch:
+            messages[m["id"]] = m
+
+        if need_since is None:
+            break  # нужен только свежий пост (первый запуск)
+        oldest = min(m["id"] for m in batch)
+        if oldest <= need_since or before == oldest:
+            break  # дошли до обработанного или Telegram отдаёт то же самое
+        before = oldest
+
+    return sorted(messages.values(), key=lambda m: m["id"])
 
 
 def normalize(text):
@@ -116,8 +136,9 @@ def match_alert(text):
 def send_to_max(text):
     resp = requests.post(
         f"{MAX_API}/messages",
+        params={"chat_id": DEST_CHAT_ID},
         headers={"Authorization": MAX_TOKEN},
-        json={"chat_id": DEST_CHAT_ID, "text": text},
+        json={"text": text},
         timeout=15,
     )
     resp.raise_for_status()
@@ -137,7 +158,11 @@ def save_state(last_id):
 
 def main():
     last_id = load_state()
-    msgs = fetch_messages()
+    msgs = fetch_messages(need_since=last_id if last_id else None)
+
+    if not msgs:
+        print(f"Новых постов нет (last_id = {last_id})")
+        return
 
     if last_id == 0:
         # первый запуск: запоминаем свежий пост, ничего не рассылаем
@@ -146,20 +171,21 @@ def main():
         print(f"Первый запуск, last_id = {newest}")
         return
 
-    new = sorted([m for m in msgs if m["id"] > last_id], key=lambda m: m["id"])
+    new = [m for m in msgs if m["id"] > last_id]
+    if not new:
+        print(f"Новых постов нет (last_id = {last_id})")
+        return
 
+    matched = 0
     for m in new:
         message = match_alert(m["text"])
         if message:
             send_to_max(message)
+            matched += 1
             print(f"Отправлено по посту {m['id']}: {message}")
 
-    if new:
-        save_state(new[-1]["id"])
-        print(f"Проверено постов: {len(new)}, совпадений: "
-              f"{sum(1 for m in new if match_alert(m['text']))}, last_id = {new[-1]['id']}")
-    else:
-        print(f"Новых постов нет (last_id = {last_id})")
+    save_state(new[-1]["id"])
+    print(f"Проверено постов: {len(new)}, совпадений: {matched}, last_id = {new[-1]['id']}")
 
 
 if __name__ == "__main__":
