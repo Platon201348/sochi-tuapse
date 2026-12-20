@@ -3,7 +3,10 @@ import os
 import re
 import json
 import requests
+import urllib3
 from bs4 import BeautifulSoup
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 # --- Настройки ---
 CHANNEL = "sochi_txt"
@@ -140,6 +143,7 @@ def send_to_max(text):
         headers={"Authorization": MAX_TOKEN},
         json={"text": text},
         timeout=15,
+        verify=False,          # у MAX сертификат Минцифры, раннер его не знает
     )
     resp.raise_for_status()
 
