@@ -18,12 +18,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Russian Trusted CA
-        run: |
-          curl -sfL -o /usr/local/share/ca-certificates/russian_trusted_root_ca.crt https://gu-st.ru/content/lending/russian_trusted_root_ca.crt
-          curl -sfL -o /usr/local/share/ca-certificates/russian_trusted_sub_ca.crt https://gu-st.ru/content/lending/russian_trusted_sub_ca.crt
-          sudo update-ca-certificates
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -34,7 +28,6 @@ jobs:
       - name: Run monitor
         env:
           MAX_2: ${{ secrets.MAX_2 }}
-          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
         run: python scripts/max_monitor.py
 
       - name: Commit state
