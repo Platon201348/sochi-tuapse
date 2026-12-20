@@ -2,21 +2,27 @@ name: MAX alert monitor
 
 on:
   schedule:
-    - cron: "3-59/5 * * * *"   # каждые 5 минут со смещением — чтобы не совпадать со старым монитором
-  workflow_dispatch:            # ручной запуск для теста
+    - cron: "3-59/5 * * * *"
+  workflow_dispatch:
 
 concurrency:
   group: max-monitor
   cancel-in-progress: false
 
 permissions:
-  contents: write               # право коммитить max_state.json обратно
+  contents: write
 
 jobs:
   monitor:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Install Russian Trusted CA
+        run: |
+          curl -sfL -o /usr/local/share/ca-certificates/russian_trusted_root_ca.crt https://gu-st.ru/content/lending/russian_trusted_root_ca.crt
+          curl -sfL -o /usr/local/share/ca-certificates/russian_trusted_sub_ca.crt https://gu-st.ru/content/lending/russian_trusted_sub_ca.crt
+          sudo update-ca-certificates
 
       - uses: actions/setup-python@v5
         with:
@@ -27,7 +33,8 @@ jobs:
 
       - name: Run monitor
         env:
-          MAX_TOKEN: ${{ secrets.MAX_TOKEN }}
+          MAX_2: ${{ secrets.MAX_2 }}
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
         run: python scripts/max_monitor.py
 
       - name: Commit state
