@@ -1,0 +1,39 @@
+name: MAX_4
+
+on:
+  workflow_dispatch:   # разведчик: запуск вручную кнопкой Run workflow
+
+permissions:
+  contents: write
+
+concurrency:
+  group: MAX_4
+  cancel-in-progress: false
+
+jobs:
+  recon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync with remote
+        run: git pull --rebase origin main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deps
+        run: pip install requests beautifulsoup4
+
+      - name: Run recon
+        run: python max4/MAX_4_script.py
+
+      - name: Commit samples
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts/MAX_4_sample.txt
+          git diff --cached --quiet || git commit -m "MAX_4: срез постов каналов"
+          git pull --rebase origin main
+          git push
