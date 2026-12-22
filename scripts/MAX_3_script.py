@@ -38,7 +38,8 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 # --- Настройки ---
 API_URL = "https://kuban-radar.ru/api/events.php"
-CITY = "priazovye"
+CITY = "tuapse"
+
 
 
 MAX_TOKEN = os.environ["MAX_3"]                 # секрет MAX_3 из GitHub Actions
