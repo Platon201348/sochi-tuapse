@@ -18,9 +18,9 @@
     "mrsh-attack": false
   },
   "Туапсе": {
-    "calm": true,
+    "calm": false,
     "rocket-danger": false,
-    "drone-danger": false,
+    "drone-danger": true,
     "aviation-danger": false,
     "sea-danger": false,
     "underwater-danger": false,
