@@ -1,1 +1,1 @@
-{"source": "kuban_radar_api", "initialized": true, "open": {"danger_drone": "1", "alarm_drone": "1"}, "pending": {"danger_drone": "2026-12-27T21:32:25", "alarm_drone": "2026-12-27T21:32:25"}}
+{"source": "kuban_radar_api", "initialized": true, "open": {}, "pending": {}}
