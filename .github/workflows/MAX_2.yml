@@ -1,0 +1,56 @@
+name: MAX_2
+
+on:
+  schedule:
+    - cron: "3-59/5 * * * *"   # каждые 5 минут, со сдвигом
+  workflow_dispatch:            # кнопка Run workflow вручную
+
+permissions:
+  contents: write
+
+concurrency:
+  group: MAX_2
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync with remote
+        run: git pull --rebase origin main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deps
+        run: pip install requests beautifulsoup4
+
+      - name: Run monitor
+        env:
+          MAX_2: ${{ secrets.MAX_2 }}
+        run: python scripts/MAX_2_script.py
+
+      - name: Commit state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts/MAX_2_state.json
+          if git diff --cached --quiet; then
+            echo "Изменений нет — коммит не нужен"
+            exit 0
+          fi
+          git commit -m "MAX_2: обновление состояния"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main
+            if git push; then
+              echo "push успешен (попытка $attempt)"
+              exit 0
+            fi
+            echo "push отклонён (попытка $attempt из 5), повтор через 8 секунд"
+            sleep 8
+          done
+          echo "Не удалось запушить за 5 попыток"
+          exit 1
