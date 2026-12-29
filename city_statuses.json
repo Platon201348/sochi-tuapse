@@ -35,8 +35,8 @@
     "mrsh-attack": false
   },
   "Краснодарский край": {
-    "calm": true,
-    "rocket-danger": false,
+    "calm": false,
+    "rocket-danger": true,
     "drone-danger": false,
     "aviation-danger": false,
     "sea-danger": false,
