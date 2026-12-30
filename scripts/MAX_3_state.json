@@ -1,1 +1,1 @@
-{"source": "kuban_radar_api", "initialized": true, "open": {}, "pending": {}, "last_msg": "Туапсе. Отбой беспилотной опасности"}
+{"source": "kuban_radar_api", "initialized": true, "open": {"alarm_drone": "1"}, "pending": {}, "last_msg": "Туапсе. Атака БПЛА"}
