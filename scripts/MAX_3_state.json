@@ -1,1 +1,1 @@
-{"source": "kuban_radar_api", "initialized": true, "open": {"danger_drone": "1"}, "pending": {"danger_drone": "2026-12-30T06:17:24"}, "last_msg": "Туапсе. Беспилотная опасность — на территории соседнего муниципалитета атака БПЛА."}
+{"source": "kuban_radar_api", "initialized": true, "open": {}, "pending": {}, "last_msg": "Туапсе. Отбой беспилотной опасности"}
