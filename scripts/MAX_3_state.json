@@ -1,1 +1,1 @@
-{"source": "kuban_radar_api", "initialized": true, "open": {"alarm_drone": "1"}, "pending": {"alarm_drone": "2026-12-30T21:08:53"}, "last_msg": "Туапсе. Атака БПЛА"}
+{"source": "kuban_radar_api", "initialized": true, "open": {}, "pending": {}, "last_msg": "Туапсе. Отбой атаки БПЛА"}
