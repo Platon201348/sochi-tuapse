@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Журнал работы — Оповещение Сочи и Туапсе</title>
+    <meta name="description" content="Журнал действий приёмников оповещений: что и когда делали MAX_1, MAX_2 и MAX_3">
+    <meta name="robots" content="noindex, nofollow">
+
+    <link rel="stylesheet" href="css.css">
+
+    <link rel="shortcut icon" type="image/x-icon" href="img.ico">
+    <link rel="icon" type="image/png" href="img.png">
+
+    <style>
+        .logs-note {
+            margin: 0 0 16px;
+            color: var(--color-muted);
+            font-size: 0.98rem;
+        }
+        .logs-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0 0 12px;
+        }
+        .logs-refresh {
+            display: inline-flex;
+            align-items: center;
+            min-height: 40px;
+            padding: 6px 18px;
+            border: 1px solid var(--color-border);
+            border-radius: 999px;
+            background: #fbfdfe;
+            color: var(--color-ink);
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 650;
+            cursor: pointer;
+            transition: background-color 160ms ease, border-color 160ms ease;
+        }
+        .logs-refresh:hover {
+            border-color: #171717;
+            background: #fff;
+        }
+        .logs-ts {
+            color: var(--color-muted);
+            font-size: 0.9rem;
+        }
+        .logs-pre {
+            margin: 0;
+            padding: 14px 16px;
+            max-height: 420px;
+            overflow: auto;
+            border: 1px solid #e2e2e2;
+            border-radius: 12px;
+            background: #fbfdfe;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    </style>
+
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Журнал работы</h1>
+            <p class="tagline">Что и когда делают приёмники оповещений</p>
+        </header>
+
+        <main>
+            <section class="content-area">
+                <h2>MAX_1 — панель статусов</h2>
+                <p class="logs-note">Читает канал MAX с оповещениями РСЧС и меняет статусы на панели. Здесь видно, какой пост что изменил.</p>
+                <div class="logs-actions">
+                    <button type="button" class="logs-refresh" data-log="1">Обновить</button>
+                    <span class="logs-ts" id="ts-1"></span>
+                </div>
+                <pre class="logs-pre" id="log-1">Загрузка…</pre>
+            </section>
+
+            <section class="content-area">
+                <h2>MAX_2 — канал РСЧС</h2>
+                <p class="logs-note">Читает Telegram-канал РСЧС и пересылает совпадения в канал MAX. Видно, какой пост совпал, а какой пропущен.</p>
+                <div class="logs-actions">
+                    <button type="button" class="logs-refresh" data-log="2">Обновить</button>
+                    <span class="logs-ts" id="ts-2"></span>
+                </div>
+                <pre class="logs-pre" id="log-2">Загрузка…</pre>
+            </section>
+
+            <section class="content-area">
+                <h2>MAX_3 — Туапсе</h2>
+                <p class="logs-note">Читает карту Кубани и отвечает за Туапсе: решения о сообщениях, отбой, повторы.</p>
+                <div class="logs-actions">
+                    <button type="button" class="logs-refresh" data-log="3">Обновить</button>
+                    <span class="logs-ts" id="ts-3"></span>
+                </div>
+                <pre class="logs-pre" id="log-3">Загрузка…</pre>
+            </section>
+        </main>
+
+        <footer>
+            <a href="https://platon201348.com/">&copy; 2026 Platon201348. Все права защищены.</a>
+        </footer>
+    </div>
+
+    <script>
+        const SOURCES = {
+            1: "scripts/MAX_1_decisions.log",
+            2: "scripts/MAX_2_decisions.log",
+            3: "scripts/MAX_3_decisions.log",
+        };
+        const timeFormatter = new Intl.DateTimeFormat("ru-RU", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hourCycle: "h23",
+        });
+
+        async function refreshLog(id) {
+            const pre = document.querySelector("#log-" + id);
+            const stamp = document.querySelector("#ts-" + id);
+            try {
+                const response = await fetch("./" + SOURCES[id] + "?v=" + Date.now(), {
+                    cache: "no-store",
+                });
+                if (!response.ok) {
+                    throw new Error("HTTP " + response.status);
+                }
+                const text = (await response.text()).trim();
+                pre.textContent = text || "Журнал пуст — событий ещё не было.";
+                stamp.textContent = "обновлено в " + timeFormatter.format(new Date());
+            } catch (error) {
+                pre.textContent = "Не удалось загрузить журнал: " + error.message;
+                stamp.textContent = "";
+            }
+        }
+
+        function refreshAll() {
+            for (const id of Object.keys(SOURCES)) {
+                refreshLog(id);
+            }
+        }
+
+        document.querySelectorAll(".logs-refresh").forEach((button) => {
+            button.addEventListener("click", () => refreshLog(button.dataset.log));
+        });
+
+        refreshAll();
+        setInterval(refreshAll, 60000);
+    </script>
+
+</body>
+</html>
