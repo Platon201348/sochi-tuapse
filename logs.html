@@ -105,7 +105,7 @@
         </main>
 
         <footer>
-            <a href="https://platon201348.com/">&copy; 2026 Platon201348. Все права защищены.</a>
+            <a href="https://platon201348.com/">&copy; <span id="year">2026</span> Platon201348. Все права защищены.</a>
         </footer>
     </div>
 
@@ -154,6 +154,10 @@
         refreshAll();
         setInterval(refreshAll, 60000);
     </script>
+
+<script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+</script>
 
 </body>
 </html>
